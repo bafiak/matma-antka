@@ -1,0 +1,17 @@
+{
+  "name": "Matma Antka",
+  "short_name": "Matma",
+  "description": "Ćwiczenia z dodawania, odejmowania, mnożenia i dzielenia",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#4aa6ff",
+  "theme_color": "#2b6fd6",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

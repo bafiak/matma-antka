@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Matma Antka</title>
+<meta name="claude:search" content="Gra do ćwiczenia dodawania, odejmowania, mnożenia i dzielenia dla dzieci z drugiej klasy. Na ekranie pojawia się działanie, a pod nim kółka z odpowiedziami do wyboru; po dobrej odpowiedzi przychodzi następne. Wygląda jak kartka z zeszytu w linie na kolorowym tle, z żarówką podpowiedzi i menu z ustawieniami zakresu, dźwięku i drgań. Podobne do treningu tabliczki mnożenia albo quizu matematycznego.">
+<meta name="theme-color" content="#2b6fd6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wesoły i prosty, dla ośmiolatka: wielkie cyfry, mało słów
+   IDEA: kartka z zeszytu w linie (jak projekt Antka) położona na kolorowym blacie
+   PICTURE: działanie zapisane na kartce i kółka z odpowiedziami, dokładnie jak na rysunku
+   COLOUR and TYPE: tło do wyboru (niebo, las, kosmos, morze, słońce); kartka w czerwono-niebieskie linie; Fredoka
+   LAYOUT: pasek u góry (wynik, żarówka, menu), kartka na całą wysokość, menu wysuwane od dołu */
+:root{color-scheme:light;--ink:#1d2340;--paper:#fffefa;--ok:#1f9d55;--bad:#e03a3a;--accent:#2b6fd6;--orange:#f08a24}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:#5fb2ff}
+body{margin:0;min-height:100dvh;font:600 18px/1.3 Fredoka,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:var(--ink);overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:background .3s}
+body[data-bg=niebo]{background:linear-gradient(180deg,#4aa6ff,#bfe6ff)}
+body[data-bg=las]{background:radial-gradient(120% 60% at 50% 110%,#2f7d3a 40%,transparent 41%),linear-gradient(#c9f0b0,#58ad5a)}
+body[data-bg=kosmos]{background:radial-gradient(2px 2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 78% 9%,#fff 50%,transparent 51%),radial-gradient(3px 3px at 60% 35%,#ffe9a8 50%,transparent 51%),radial-gradient(2px 2px at 30% 70%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 88% 62%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 8% 90%,#fff 50%,transparent 51%),radial-gradient(60px 60px at 85% 88%,#ffb36b 48%,transparent 50%),linear-gradient(#120f35,#33277a)}
+body[data-bg=morze]{background:repeating-radial-gradient(circle at 50% 140%,transparent 0 38px,#ffffff22 38px 42px),linear-gradient(#8ae6ee,#13709f)}
+body[data-bg=slonce]{background:radial-gradient(circle at 85% 6%,#fff6b0 0 60px,transparent 62px),linear-gradient(#ffe36b,#ff8f3c)}
+.app{min-height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:10px}
+.top .sp{flex:1}
+.score{display:flex;align-items:center;gap:6px;background:#fffc;padding:6px 14px 6px 10px;border-radius:999px;font-size:22px;box-shadow:0 3px 0 #0002}
+.score svg{width:26px;height:26px;fill:#ffc61a;stroke:#d48a00;stroke-width:1.5}
+.ib{width:54px;height:54px;border-radius:16px;border:0;background:#fff;box-shadow:0 4px 0 #0003;display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
+.ib:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+.ib svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ib[aria-pressed=true]{background:#fff1a6}
+.ib[aria-pressed=true] .bulb{fill:#ffd21f}
+button:focus-visible,input:focus-visible{outline:4px solid #ffd21f;outline-offset:2px}
+.paper{flex:1;display:flex;flex-direction:column;border-radius:22px;padding:22px 16px 26px;box-shadow:0 10px 0 #0000001f,0 2px 0 #0000001a;background:repeating-linear-gradient(180deg,transparent 0 31px,#f2b0b0 31px 32px,transparent 32px 63px,#a9c4ee 63px 64px),var(--paper)}
+.problem{margin:auto 0 0;padding:18px 0 10px;text-align:center;font-size:clamp(40px,12.5vw,84px);font-weight:600;line-height:1.1;white-space:nowrap}
+.problem .q{color:var(--accent)}
+.problem .q.done{color:var(--ok)}
+.hint{margin:4px auto 0;background:#fffbe0;border:3px dashed #f2c94c;border-radius:18px;padding:12px 14px;max-width:100%;text-align:center}
+.hint p{margin:0 0 10px;font-size:18px;font-weight:500;line-height:1.35}
+.dots{display:flex;flex-direction:column;gap:6px;align-items:center}
+.row{display:flex;gap:5px}
+.row .dot:nth-child(5){margin-right:8px}
+.dot{width:15px;height:15px;border-radius:50%;background:var(--accent);display:block}
+.dot.o{background:var(--orange)}
+.dot.x{background:#cfd4e3;position:relative}
+.dot.x::after{content:"";position:absolute;left:-2px;right:-2px;top:6px;height:3px;background:var(--bad);border-radius:2px;transform:rotate(-40deg)}
+.answers{margin:22px 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,3vw,18px)}
+.ans{width:clamp(62px,18vw,84px);aspect-ratio:1;border-radius:50%;border:4px solid var(--ink);background:#fff;font:inherit;font-size:clamp(24px,7.5vw,34px);color:var(--ink);cursor:pointer;box-shadow:0 5px 0 #1d234033;padding:0}
+.ans:active{transform:translateY(3px);box-shadow:0 2px 0 #1d234033}
+.ans.ok{background:var(--ok);border-color:var(--ok);color:#fff;animation:pop .5s}
+.ans.bad{background:#ffe3e3;border-color:var(--bad);color:var(--bad);animation:shake .4s;cursor:default;box-shadow:none;opacity:.7}
+@keyframes pop{40%{transform:scale(1.25)}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.scrim{position:fixed;inset:0;background:#0b1030a0;z-index:5}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:640px;margin:0 auto;max-height:90dvh;overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:14px max(20px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));animation:up .25s ease-out}
+.sh-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sh-head h2{flex:1;margin:0;font-size:30px;font-weight:700}
+.sh-head .ib{background:#eef2fb;box-shadow:none}
+h3{margin:18px 0 10px;font-size:21px;font-weight:600}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.op{height:72px;border-radius:18px;border:4px solid #d6dcec;background:#fff;font:inherit;font-size:40px;color:#8a93b0;cursor:pointer;padding:0}
+.op[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+.op.no{animation:shake .4s}
+.bgs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sw{border:0;background:none;padding:0;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sw i{display:block;width:100%;aspect-ratio:1;border-radius:16px;border:4px solid transparent;box-shadow:inset 0 0 0 1px #0002}
+.sw[aria-pressed=true] i{border-color:var(--ink)}
+.gear{margin-top:24px;width:100%;height:64px;border-radius:18px;border:0;background:#eef2fb;font:inherit;font-size:22px;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer}
+.gear svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip{height:50px;border-radius:14px;border:3px solid #d6dcec;background:#fff;font:inherit;font-size:17px;color:var(--ink);cursor:pointer;padding:0;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:var(--accent);background:#e3edff}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#eef2fb;border-radius:16px;padding:6px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:0;background:#fff;font:inherit;font-size:28px;color:var(--ink);cursor:pointer;padding:0;box-shadow:0 3px 0 #0002}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper output{font-size:32px;font-weight:700}
+input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0}
+.scale{display:flex;justify-content:space-between;font-size:14px;font-weight:500;color:#5a6384}
+.note{font-size:14px;font-weight:500;color:#5a6384;margin:6px 0 0}
+@media (max-width:340px){.two{grid-template-columns:minmax(0,1fr)}.bgs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body data-bg="niebo">
+<div class="app">
+  <header class="top">
+    <div class="score" aria-label="Dobre odpowiedzi"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg><span id="score">0</span></div>
+    <span class="sp"></span>
+    <button class="ib" id="hintBtn" aria-pressed="false" aria-label="Podpowiedź"><svg viewBox="0 0 24 24"><path class="bulb" d="M12 2.5a6.5 6.5 0 0 0-4.2 11.5c.8.7 1.2 1.6 1.2 2.6h6c0-1 .4-1.9 1.2-2.6A6.5 6.5 0 0 0 12 2.5z"/><path d="M9.5 19.5h5M10.5 22h3"/></svg></button>
+    <button class="ib" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg></button>
+  </header>
+  <main class="paper">
+    <div class="problem" id="problem" aria-live="polite"></div>
+    <div class="hint" id="hint" hidden></div>
+    <div class="answers" id="answers"></div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sh-head">
+    <button class="ib" id="backBtn" aria-label="Wróć do menu" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="sheetTitle">Menu</h2>
+    <button class="ib" id="closeBtn" aria-label="Zamknij"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div id="menuView">
+    <h3>Działania</h3>
+    <div class="ops" id="ops"></div>
+    <h3>Tło</h3>
+    <div class="bgs" id="bgs"></div>
+    <button class="gear" id="setBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Ustawienia</button>
+  </div>
+  <div id="setView" hidden>
+    <div class="two">
+      <div><h3>Zakres liczb</h3><div class="chips" id="ranges"></div></div>
+      <div><h3>Odpowiedzi</h3>
+        <div class="stepper"><button id="minus" aria-label="Mniej odpowiedzi">−</button><output id="count">5</output><button id="plus" aria-label="Więcej odpowiedzi">+</button></div>
+      </div>
+    </div>
+    <h3><label for="vib">Drgania</label></h3>
+    <input type="range" id="vib" min="0" max="3" step="1">
+    <div class="scale"><span>wyłączone</span><span>słabe</span><span>średnie</span><span>mocne</span></div>
+    <h3><label for="vol">Głośność</label></h3>
+    <input type="range" id="vol" min="0" max="10" step="1">
+    <div class="scale"><span>cicho</span><span>głośno</span></div>
+    <p class="note">Po zmianie usłyszysz i poczujesz, jak to brzmi.</p>
+  </div>
+</section>
+
+<script>
+{
+const KEY = 'matma-antka-v1';
+const DEF = {ops: ['+', '-', '×'], bg: 'niebo', range: 1, count: 5, vib: 2, vol: 7};
+const RANGES = [[1, 10], [1, 20], [1, 100], [20, 100]];
+const OPS = ['×', '+', '-', ':'];
+const SYM = {'×': '×', '+': '+', '-': '−', ':': ':'};
+const BGS = [['niebo', 'Niebo', 'linear-gradient(#4aa6ff,#bfe6ff)'], ['las', 'Las', 'linear-gradient(#c9f0b0,#2f7d3a)'], ['kosmos', 'Kosmos', 'linear-gradient(#120f35,#33277a)'], ['morze', 'Morze', 'linear-gradient(#8ae6ee,#13709f)'], ['slonce', 'Słońce', 'linear-gradient(#ffe36b,#ff8f3c)']];
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pl = (n, f) => n === 1 ? f[0] : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? f[1] : f[2];
+
+const load = () => { try { const s = JSON.parse(localStorage.getItem(KEY)); return {...DEF, ...(s || {})}; } catch (e) { return {...DEF}; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const S = load();
+if (!Array.isArray(S.ops) || !S.ops.length) S.ops = [...DEF.ops];
+
+let Q = null, lastKey = '', locked = false, score = 0, ac = null;
+
+// --- Działania ---
+function tablePairs(lo, hi) {
+  const p = [];
+  for (let x = 1; x <= 10; x++) for (let y = 1; y <= 10; y++) {
+    const v = x * y;
+    if (v >= lo && v <= hi) { p.push([x, y]); if (x > 1 && y > 1) p.push([x, y], [x, y]); }
+  }
+  return p;
+}
+function make(op, lo, hi) {
+  if (op === '+') { const s = rnd(Math.max(lo, 2), hi), a = rnd(1, s - 1); return {op, a, b: s - a, c: s}; }
+  if (op === '-') { const a = rnd(Math.max(lo, 2), hi), b = rnd(1, a - 1); return {op, a, b, c: a - b}; }
+  const pairs = tablePairs(lo, hi);
+  if (!pairs.length) return make('+', lo, hi);
+  const [x, y] = pick(pairs);
+  return op === '×' ? {op, a: x, b: y, c: x * y} : {op, a: x * y, b: x, c: y};
+}
+function plausible(q) {
+  const {a, b, c} = q, v = [c + 1, c - 1, c + 2, c - 2];
+  if (q.op === '×') v.push(a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, a + b);
+  if (q.op === ':') v.push(c + 1, c - 1, a - b, b);
+  if (q.op === '+') v.push(c + 10, c - 10, Math.abs(a - b));
+  if (q.op === '-') v.push(c + 10, c - 10, a + b);
+  return v;
+}
+// Losujemy miejsce dobrej odpowiedzi, żeby nie była zawsze w środku.
+function options(q, n) {
+  const c = q.c, p = rnd(0, Math.min(n - 1, c));
+  const below = new Set(), above = new Set();
+  for (const v of shuffle(plausible(q).filter(v => Number.isInteger(v) && v >= 0 && v !== c))) {
+    if (v < c && below.size < p) below.add(v);
+    if (v > c && above.size < n - 1 - p) above.add(v);
+  }
+  for (let k = 1; below.size < p; k++) below.add(c - k);
+  for (let k = 1; above.size < n - 1 - p; k++) above.add(c + k);
+  return [...below, c, ...above].sort((x, y) => x - y);
+}
+
+// --- Ekran główny ---
+function next() {
+  const [lo, hi] = RANGES[S.range] || RANGES[1];
+  let q;
+  for (let i = 0; i < 30; i++) { q = make(pick(S.ops), lo, hi); if (q.op + q.a + '|' + q.b !== lastKey) break; }
+  Q = q; lastKey = q.op + q.a + '|' + q.b; locked = false;
+  $('hint').hidden = true; $('hintBtn').setAttribute('aria-pressed', 'false');
+  $('problem').innerHTML = `${q.a} ${SYM[q.op]} ${q.b} = <span class="q" id="qm">?</span>`;
+  renderAnswers();
+}
+function renderAnswers() {
+  $('answers').innerHTML = options(Q, S.count).map(v => `<button class="ans" data-v="${v}">${v}</button>`).join('');
+}
+function answer(btn) {
+  if (locked || btn.disabled) return;
+  const v = +btn.dataset.v;
+  if (v === Q.c) {
+    locked = true; btn.classList.add('ok');
+    const qm = $('qm'); qm.textContent = Q.c; qm.classList.add('done');
+    $('score').textContent = ++score;
+    feedback(true);
+    setTimeout(next, 900);
+  } else {
+    btn.classList.add('bad'); btn.disabled = true;
+    feedback(false);
+  }
+}
+
+// --- Dźwięk i drgania (startują w tej samej chwili) ---
+function tone(f, t, d, type, g) {
+  const o = ac.createOscillator(), a = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  a.gain.setValueAtTime(0.0001, t);
+  a.gain.exponentialRampToValueAtTime(g, t + 0.015);
+  a.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(a).connect(ac.destination); o.start(t); o.stop(t + d + 0.03);
+}
+function feedback(ok) {
+  if (S.vol > 0) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime + 0.02, g = 0.5 * (S.vol / 10) ** 2;
+      if (ok) { tone(660, t, 0.14, 'triangle', g); tone(990, t + 0.13, 0.25, 'triangle', g); }
+      else { tone(200, t, 0.15, 'square', g * 0.45); tone(150, t + 0.22, 0.18, 'square', g * 0.45); }
+    } catch (e) {}
+  }
+  if (S.vib > 0 && navigator.vibrate) {
+    const p = [0, 50, 100, 150][S.vib];
+    try { navigator.vibrate(ok ? [Math.round(p * 2.4)] : [p, 220 - p, p]); } catch (e) {}
+  }
+}
+
+// --- Podpowiedź ---
+function dotRows(classes, per) {
+  const rows = [];
+  for (let i = 0; i < classes.length; i += per) rows.push('<div class="row">' + classes.slice(i, i + per).map(c => `<i class="dot ${c}"></i>`).join('') + '</div>');
+  return '<div class="dots">' + rows.join('') + '</div>';
+}
+function hintHtml(q) {
+  const {a, b} = q, fill = (n, c) => Array(n).fill(c);
+  if (q.op === '×') return `<p>${a} ${pl(a, ['rząd', 'rzędy', 'rzędów'])} po ${b} ${pl(b, ['kropce', 'kropki', 'kropek'])}. Policz wszystkie kropki.</p>` + dotRows(fill(a * b, ''), b);
+  if (q.op === ':') return `<p>Ułóż ${a} ${pl(a, ['kropkę', 'kropki', 'kropek'])} w rzędy po ${b}. Ile jest rzędów?</p>` + dotRows(fill(a, ''), b);
+  if (q.op === '+') {
+    if (q.c <= 40) return '<p>Policz niebieskie i pomarańczowe kropki razem.</p>' + dotRows([...fill(a, ''), ...fill(b, 'o')], 10);
+    const u = a % 10, tb = b - b % 10, ub = b % 10;
+    if (b >= 10) return `<p>Najpierw dodaj dziesiątki: ${a} + ${tb} = ${a + tb}.${ub ? ` Potem dodaj jeszcze ${ub}.` : ''}</p>`;
+    if (u + b > 10) return `<p>Dojdź do pełnej dziesiątki: ${a} + ${10 - u} = ${a + 10 - u}. Potem dodaj jeszcze ${b - (10 - u)}.</p>`;
+    return `<p>Dodaj same jedności: ${u} + ${b} = ${u + b}.</p>`;
+  }
+  if (a <= 40) return `<p>Zabieramy ${b} ${pl(b, ['kropkę', 'kropki', 'kropek'])} (skreślone). Ile niebieskich zostało?</p>` + dotRows([...fill(a - b, ''), ...fill(b, 'x')], 10);
+  const u = a % 10, tb = b - b % 10, ub = b % 10;
+  if (b >= 10) return `<p>Najpierw odejmij dziesiątki: ${a} − ${tb} = ${a - tb}.${ub ? ` Potem odejmij jeszcze ${ub}.` : ''}</p>`;
+  if (b > u && u > 0) return `<p>Zejdź do pełnej dziesiątki: ${a} − ${u} = ${a - u}. Potem odejmij jeszcze ${b - u}.</p>`;
+  if (b > u) return `<p>Odejmij 10: ${a} − 10 = ${a - 10}. Potem dodaj ${10 - b}.</p>`;
+  return `<p>Odejmij same jedności: ${u} − ${b} = ${u - b}.</p>`;
+}
+function toggleHint() {
+  const h = $('hint'), on = h.hidden;
+  if (on) h.innerHTML = hintHtml(Q);
+  h.hidden = !on; $('hintBtn').setAttribute('aria-pressed', String(on));
+}
+
+// --- Menu i ustawienia ---
+function applyBg() { document.body.dataset.bg = S.bg; }
+function renderMenu() {
+  $('ops').innerHTML = OPS.map(o => `<button class="op" data-op="${o}" aria-pressed="${S.ops.includes(o)}" aria-label="Działanie ${SYM[o]}">${SYM[o]}</button>`).join('');
+  $('bgs').innerHTML = BGS.map(([id, name, g]) => `<button class="sw" data-bg="${id}" aria-pressed="${S.bg === id}"><i style="background:${g}"></i>${name}</button>`).join('');
+  $('ranges').innerHTML = RANGES.map((r, i) => `<button class="chip" data-r="${i}" aria-pressed="${S.range === i}">${r[0]}–${r[1]}</button>`).join('');
+  $('count').textContent = S.count;
+  $('minus').disabled = S.count <= 3; $('plus').disabled = S.count >= 8;
+  $('vib').value = S.vib; $('vol').value = S.vol;
+}
+function openSheet(settings) {
+  renderMenu();
+  $('menuView').hidden = !!settings; $('setView').hidden = !settings; $('backBtn').hidden = !settings;
+  $('sheetTitle').textContent = settings ? 'Ustawienia' : 'Menu';
+  $('scrim').hidden = false; $('sheet').hidden = false;
+  $('closeBtn').focus();
+}
+function closeSheet() { $('scrim').hidden = true; $('sheet').hidden = true; $('menuBtn').focus(); }
+
+$('answers').addEventListener('click', e => { const b = e.target.closest('.ans'); if (b) answer(b); });
+$('hintBtn').addEventListener('click', toggleHint);
+$('menuBtn').addEventListener('click', () => openSheet(false));
+$('closeBtn').addEventListener('click', closeSheet);
+$('scrim').addEventListener('click', closeSheet);
+$('setBtn').addEventListener('click', () => openSheet(true));
+$('backBtn').addEventListener('click', () => openSheet(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheet').hidden) closeSheet(); });
+$('ops').addEventListener('click', e => {
+  const b = e.target.closest('.op'); if (!b) return;
+  const o = b.dataset.op, on = S.ops.includes(o);
+  if (on && S.ops.length === 1) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+  S.ops = on ? S.ops.filter(x => x !== o) : [...S.ops, o];
+  save(); renderMenu(); next();
+});
+$('bgs').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; S.bg = b.dataset.bg; save(); applyBg(); renderMenu(); });
+$('ranges').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; S.range = +b.dataset.r; save(); renderMenu(); next(); });
+$('minus').addEventListener('click', () => { S.count = Math.max(3, S.count - 1); save(); renderMenu(); renderAnswers(); });
+$('plus').addEventListener('click', () => { S.count = Math.min(8, S.count + 1); save(); renderMenu(); renderAnswers(); });
+$('vib').addEventListener('change', e => { S.vib = +e.target.value; save(); feedback(true); });
+$('vol').addEventListener('change', e => { S.vol = +e.target.value; save(); feedback(true); });
+
+applyBg(); next();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+}
+</script>
+</body>
+</html>
